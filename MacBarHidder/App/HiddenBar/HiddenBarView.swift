@@ -44,6 +44,13 @@ final class HiddenBarViewModel: ObservableObject {
             .filter { !hiddenSet.contains($0.id) }
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         lastRefreshSummary = "Found \(snapshot.count) item(s)"
+
+        // Prune orphaned IDs that are no longer in the snapshot
+        let snapshotIDs = Set(snapshot.map(\.id))
+        let prunedOrder = orderedHiddenIDs.filter { snapshotIDs.contains($0) }
+        if prunedOrder.count != orderedHiddenIDs.count {
+            ruleStore.setOrder(prunedOrder)
+        }
     }
 
     func hide(itemID: String) {

@@ -70,7 +70,9 @@ final class SystemAXMenuBarClient: AXMenuBarClient, DragAXClient {
         guard CFGetTypeID(value) == AXUIElementGetTypeID() else {
             return nil
         }
-        return unsafeBitCast(value, to: AXUIElement.self)
+        // value is a CFTypeRef confirmed to be AXUIElement by the type ID check above.
+        // swiftlint:disable:next force_cast
+        return (value as! AXUIElement)
     }
 
     private func copyElements(from element: AXUIElement, attribute: CFString) -> [AXUIElement] {
