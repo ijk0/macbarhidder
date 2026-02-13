@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 final class PermissionOnboardingViewModel: ObservableObject {
@@ -9,6 +10,16 @@ final class PermissionOnboardingViewModel: ObservableObject {
 
     func didTapGrantAccess() {
         openSettings()
+    }
+}
+
+enum AccessibilitySettings {
+    static let privacyAccessibilityURL = URL(
+        string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+    )!
+
+    static func open(openURL: (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
+        _ = openURL(privacyAccessibilityURL)
     }
 }
 

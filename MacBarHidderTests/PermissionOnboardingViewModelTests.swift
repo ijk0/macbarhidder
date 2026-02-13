@@ -10,4 +10,18 @@ final class PermissionOnboardingViewModelTests: XCTestCase {
 
         XCTAssertTrue(opened)
     }
+
+    func test_accessibilitySettings_open_usesAccessibilityPrivacyURL() {
+        var openedURL: URL?
+
+        AccessibilitySettings.open { url in
+            openedURL = url
+            return true
+        }
+
+        XCTAssertEqual(
+            openedURL?.absoluteString,
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+        )
+    }
 }

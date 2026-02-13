@@ -1,4 +1,5 @@
 import ApplicationServices
+import AppKit
 
 final class SystemAXMenuBarClient: AXMenuBarClient, DragAXClient {
     private let checkIsTrusted: () -> Bool
@@ -8,7 +9,40 @@ final class SystemAXMenuBarClient: AXMenuBarClient, DragAXClient {
     }
 
     func listItems() -> [InventoryItem] {
-        []
+        guard checkIsTrusted() else {
+            return []
+        }
+
+        guard
+            let systemUIServer = NSRunningApplication.runningApplications(
+                withBundleIdentifier: "com.apple.systemuiserver"
+            ).first
+        else {
+            return []
+        }
+
+        let appElement = AXUIElementCreateApplication(systemUIServer.processIdentifier)
+        guard let menuBar = copyElement(from: appElement, attribute: kAXMenuBarAttribute as CFString) else {
+            return []
+        }
+
+        let children = copyElements(from: menuBar, attribute: kAXChildrenAttribute as CFString)
+        return children.enumerated().map { index, item in
+            let title = copyString(from: item, attribute: kAXTitleAttribute as CFString)
+                ?? copyString(from: item, attribute: kAXDescriptionAttribute as CFString)
+                ?? "Item \(index + 1)"
+            let identifier = copyString(from: item, attribute: kAXIdentifierAttribute as CFString)
+                ?? copyString(from: item, attribute: kAXHelpAttribute as CFString)
+                ?? title
+            let id = "\(identifier)-\(index)"
+
+            return InventoryItem(
+                id: id,
+                title: title,
+                owningAppBundleID: nil,
+                isMovable: isMovable(item)
+            )
+        }
     }
 
     func moveToHiddenBar(itemID: String) -> DragResult {
@@ -23,5 +57,54 @@ final class SystemAXMenuBarClient: AXMenuBarClient, DragAXClient {
             return .permissionDenied
         }
         return .failed("AX move to main bar not implemented")
+    }
+
+    private func copyElement(from element: AXUIElement, attribute: CFString) -> AXUIElement? {
+        var value: CFTypeRef?
+        let error = AXUIElementCopyAttributeValue(element, attribute, &value)
+        guard error == .success, let value else {
+            return nil
+        }
+        guard CFGetTypeID(value) == AXUIElementGetTypeID() else {
+            return nil
+        }
+        return unsafeBitCast(value, to: AXUIElement.self)
+    }
+
+    private func copyElements(from element: AXUIElement, attribute: CFString) -> [AXUIElement] {
+        var value: CFTypeRef?
+        let error = AXUIElementCopyAttributeValue(element, attribute, &value)
+        guard error == .success else {
+            return []
+        }
+        return value as? [AXUIElement] ?? []
+    }
+
+    private func copyString(from element: AXUIElement, attribute: CFString) -> String? {
+        var value: CFTypeRef?
+        let error = AXUIElementCopyAttributeValue(element, attribute, &value)
+        guard error == .success else {
+            return nil
+        }
+        return value as? String
+    }
+
+    private func isMovable(_ element: AXUIElement) -> Bool {
+        var settable = DarwinBoolean(false)
+        let error = AXUIElementIsAttributeSettable(
+            element,
+            kAXPositionAttribute as CFString,
+            &settable
+        )
+        guard error == .success else {
+            return false
+        }
+        return settable.boolValue
+    }
+}
+
+private extension DarwinBoolean {
+    var boolValue: Bool {
+        self == true
     }
 }

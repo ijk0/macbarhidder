@@ -1,4 +1,8 @@
-final class MenuBarInventoryService {
+protocol InventorySnapshotting {
+    func snapshot(includeUnmovable: Bool) -> [InventoryItem]
+}
+
+final class MenuBarInventoryService: InventorySnapshotting {
     private let client: AXMenuBarClient
 
     init(client: AXMenuBarClient) {
