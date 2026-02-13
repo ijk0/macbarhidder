@@ -9,9 +9,9 @@ final class HiddenBarOrderingTests: XCTestCase {
             hiddenOrder: ["a", "b", "c"]
         )
         let inventory = StubInventoryService(items: [
-            InventoryItem(id: "a", title: "A", owningAppBundleID: nil, isMovable: true),
-            InventoryItem(id: "b", title: "B", owningAppBundleID: nil, isMovable: true),
-            InventoryItem(id: "c", title: "C", owningAppBundleID: nil, isMovable: true),
+            InventoryItem(id: "a", title: "A", owningAppBundleID: nil, isMovable: true, position: nil),
+            InventoryItem(id: "b", title: "B", owningAppBundleID: nil, isMovable: true, position: nil),
+            InventoryItem(id: "c", title: "C", owningAppBundleID: nil, isMovable: true, position: nil),
         ])
         let vm = HiddenBarViewModel(ruleStore: store, inventoryService: inventory)
         vm.refresh()

@@ -125,6 +125,6 @@ private final class TestRuleStore: HiddenRuleStore {
 
 private extension InventoryItem {
     static func item(_ id: String, title: String) -> InventoryItem {
-        InventoryItem(id: id, title: title, owningAppBundleID: nil, isMovable: true)
+        InventoryItem(id: id, title: title, owningAppBundleID: nil, isMovable: true, position: nil)
     }
 }

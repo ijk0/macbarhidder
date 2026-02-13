@@ -63,6 +63,6 @@ private final class InMemoryRuleStore: HiddenRuleStore {
 
 private extension InventoryItem {
     static func movable(_ id: String) -> InventoryItem {
-        InventoryItem(id: id, title: id, owningAppBundleID: nil, isMovable: true)
+        InventoryItem(id: id, title: id, owningAppBundleID: nil, isMovable: true, position: nil)
     }
 }
