@@ -4,8 +4,9 @@ import SwiftUI
 struct MacBarHidderApp: App {
     var body: some Scene {
         WindowGroup {
-            Text("MacBarHidder")
-                .padding()
+            PermissionOnboardingView(
+                viewModel: PermissionOnboardingViewModel(openSettings: {})
+            )
         }
     }
 }
