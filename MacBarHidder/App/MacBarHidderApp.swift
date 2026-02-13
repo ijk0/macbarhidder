@@ -2,24 +2,39 @@ import ApplicationServices
 import AppKit
 import SwiftUI
 
-@main
-struct MacBarHidderApp: App {
-    private let ruleStore = RuleStore(defaults: .standard)
-    private let axClient = SystemAXMenuBarClient()
-    @StateObject private var permissionController: AppPermissionStateController
+@MainActor
+final class AppController: ObservableObject {
+    let ruleStore = RuleStore(defaults: .standard)
+    let axClient = SystemAXMenuBarClient()
+    lazy var inventoryService = MenuBarInventoryService(client: axClient)
+    lazy var dragCoordinator = DragCoordinator(axClient: axClient, ruleStore: ruleStore)
+    lazy var toggleController = BarToggleController(
+        dragCoordinator: dragCoordinator,
+        ruleStore: ruleStore
+    )
+    let permissionController: AppPermissionStateController
+    private var separatorItem: SeparatorStatusItem?
 
     init() {
-        _permissionController = StateObject(
-            wrappedValue: AppPermissionStateController(
-                gate: PermissionGate(checkIsTrusted: { AXIsProcessTrusted() })
-            )
+        self.permissionController = AppPermissionStateController(
+            gate: PermissionGate(checkIsTrusted: { AXIsProcessTrusted() })
         )
     }
+
+    func setupSeparator() {
+        guard separatorItem == nil else { return }
+        separatorItem = SeparatorStatusItem(toggleController: toggleController)
+    }
+}
+
+@main
+struct MacBarHidderApp: App {
+    @StateObject private var controller = AppController()
 
     var body: some Scene {
         WindowGroup {
             Group {
-                switch permissionController.state {
+                switch controller.permissionController.state {
                 case .needsPermission:
                     PermissionOnboardingView(
                         viewModel: PermissionOnboardingViewModel(openSettings: {
@@ -29,18 +44,24 @@ struct MacBarHidderApp: App {
                 case .ready:
                     HiddenBarView(
                         viewModel: HiddenBarViewModel(
-                            ruleStore: ruleStore,
-                            inventoryService: MenuBarInventoryService(client: axClient),
-                            dragCoordinator: DragCoordinator(axClient: axClient, ruleStore: ruleStore)
+                            ruleStore: controller.ruleStore,
+                            inventoryService: controller.inventoryService,
+                            dragCoordinator: controller.dragCoordinator
                         )
                     )
+                    .onAppear {
+                        controller.setupSeparator()
+                    }
                 }
             }
             .onAppear {
-                permissionController.refresh()
+                controller.permissionController.refresh()
             }
             .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                permissionController.refresh()
+                controller.permissionController.refresh()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didResignActiveNotification)) { _ in
+                controller.toggleController.handleAppDidResignActive()
             }
         }
     }
