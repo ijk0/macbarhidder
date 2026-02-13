@@ -11,5 +11,8 @@ devenv.local.yaml
 # pre-commit
 .pre-commit-config.yaml
 
+# Xcode build
+.build/
+
 # xcodegen output
 MacBarHidder.xcodeproj/
