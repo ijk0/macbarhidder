@@ -24,6 +24,23 @@
     echo hello from $GREET
   '';
 
+  scripts.dev.exec = ''
+    xcodegen generate
+    env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Xcode.app/Contents/Developer/usr/bin" \
+      DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+      xcodebuild -project MacBarHidder.xcodeproj -scheme MacBarHidder -configuration Debug -derivedDataPath .build build 2>&1 | tail -5
+    rm -rf /Applications/MacBarHidder.app
+    cp -R .build/Build/Products/Debug/MacBarHidder.app /Applications/MacBarHidder.app
+    open /Applications/MacBarHidder.app
+  '';
+
+  scripts.test.exec = ''
+    xcodegen generate
+    env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Xcode.app/Contents/Developer/usr/bin" \
+      DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+      xcodebuild -project MacBarHidder.xcodeproj -scheme MacBarHidderTests -configuration Debug -derivedDataPath .build test 2>&1 | tail -20
+  '';
+
   # https://devenv.sh/basics/
   enterShell = ''
     hello         # Run scripts directly

@@ -4,18 +4,10 @@ import Foundation
 final class BarToggleController: ObservableObject {
     @Published private(set) var isCollapsed = true
 
-    private let dragCoordinator: DragCoordinator
-    private let ruleStore: HiddenRuleStore
     private let autoCollapseDelay: TimeInterval
     private var collapseTimer: DispatchWorkItem?
 
-    init(
-        dragCoordinator: DragCoordinator,
-        ruleStore: HiddenRuleStore,
-        autoCollapseDelay: TimeInterval = 3.0
-    ) {
-        self.dragCoordinator = dragCoordinator
-        self.ruleStore = ruleStore
+    init(autoCollapseDelay: TimeInterval = 3.0) {
         self.autoCollapseDelay = autoCollapseDelay
     }
 
@@ -29,10 +21,6 @@ final class BarToggleController: ObservableObject {
 
     func collapse() {
         cancelTimer()
-        let hiddenIDs = ruleStore.hiddenOrder()
-        for id in hiddenIDs {
-            _ = dragCoordinator.hide(itemID: id)
-        }
         isCollapsed = true
     }
 
@@ -42,10 +30,6 @@ final class BarToggleController: ObservableObject {
     }
 
     private func expand() {
-        let hiddenIDs = ruleStore.hiddenOrder()
-        for id in hiddenIDs {
-            _ = dragCoordinator.unhide(itemID: id)
-        }
         isCollapsed = false
         scheduleAutoCollapse()
     }
