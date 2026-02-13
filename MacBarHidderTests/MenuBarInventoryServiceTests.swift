@@ -1,0 +1,23 @@
+import XCTest
+@testable import MacBarHidder
+
+final class MenuBarInventoryServiceTests: XCTestCase {
+    func test_snapshot_filters_unmovable_items_whenRequested() {
+        let client = MockAXMenuBarClient(items: [
+            .init(id: "a", title: "A", owningAppBundleID: "app.a", isMovable: true),
+            .init(id: "b", title: "B", owningAppBundleID: "app.b", isMovable: false)
+        ])
+        let service = MenuBarInventoryService(client: client)
+
+        let movableOnly = service.snapshot(includeUnmovable: false)
+        XCTAssertEqual(movableOnly.map(\.id), ["a"])
+    }
+}
+
+private struct MockAXMenuBarClient: AXMenuBarClient {
+    let items: [InventoryItem]
+
+    func listItems() -> [InventoryItem] {
+        items
+    }
+}
