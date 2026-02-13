@@ -1,6 +1,7 @@
 import XCTest
 @testable import MacBarHidder
 
+@MainActor
 final class MenuBarInventoryServiceTests: XCTestCase {
     func test_snapshot_filters_unmovable_items_whenRequested() {
         let client = MockAXMenuBarClient(items: [
@@ -14,6 +15,7 @@ final class MenuBarInventoryServiceTests: XCTestCase {
     }
 }
 
+@MainActor
 private struct MockAXMenuBarClient: AXMenuBarClient {
     let items: [InventoryItem]
 

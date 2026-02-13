@@ -1,6 +1,7 @@
 import XCTest
 @testable import MacBarHidder
 
+@MainActor
 final class HiddenBarViewModelTests: XCTestCase {
     func test_refresh_partitions_visibleAndHidden_itemsUsingRuleStore() {
         let store = TestRuleStore(hiddenIDs: ["b"])
@@ -64,6 +65,7 @@ final class HiddenBarViewModelTests: XCTestCase {
     }
 }
 
+@MainActor
 private final class MockDragAXClient: DragAXClient {
     let items: [InventoryItem]
     let moveResult: DragResult
@@ -78,6 +80,7 @@ private final class MockDragAXClient: DragAXClient {
     func moveToMainBar(itemID: String) -> DragResult { moveResult }
 }
 
+@MainActor
 private final class MockInventoryService: InventorySnapshotting {
     let items: [InventoryItem]
 

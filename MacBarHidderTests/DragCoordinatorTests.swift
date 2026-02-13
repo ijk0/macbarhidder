@@ -1,6 +1,7 @@
 import XCTest
 @testable import MacBarHidder
 
+@MainActor
 final class DragCoordinatorTests: XCTestCase {
     func test_hide_updatesAXAndRuleStore_onSuccess() {
         let ax = MockAXMenuBarClient(items: [.movable("itemA")])
@@ -14,6 +15,7 @@ final class DragCoordinatorTests: XCTestCase {
     }
 }
 
+@MainActor
 private final class MockAXMenuBarClient: DragAXClient {
     let items: [InventoryItem]
 

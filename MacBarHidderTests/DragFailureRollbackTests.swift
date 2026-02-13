@@ -1,6 +1,7 @@
 import XCTest
 @testable import MacBarHidder
 
+@MainActor
 final class DragFailureRollbackTests: XCTestCase {
     func test_hide_failure_doesNotPersistHiddenFlag() {
         let ax = MockAXMenuBarClient(failMoveForID: "itemA")
@@ -14,6 +15,7 @@ final class DragFailureRollbackTests: XCTestCase {
     }
 }
 
+@MainActor
 private final class MockAXMenuBarClient: DragAXClient {
     private let failMoveForID: String?
     private let items: [InventoryItem]

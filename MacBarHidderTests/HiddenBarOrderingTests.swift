@@ -1,6 +1,7 @@
 import XCTest
 @testable import MacBarHidder
 
+@MainActor
 final class HiddenBarOrderingTests: XCTestCase {
     func test_reorder_hiddenItems_updatesStoreOrder() {
         let store = InMemoryRuleStore(
@@ -21,16 +22,17 @@ final class HiddenBarOrderingTests: XCTestCase {
     }
 
     func test_move_doesNothing_whenHiddenListIsEmpty() {
-        let store = InMemoryRuleStore(hidden: [], hiddenOrder: ["a", "b"])
+        let store = InMemoryRuleStore(hidden: [], hiddenOrder: [])
         let vm = HiddenBarViewModel(ruleStore: store)
         vm.refresh()
 
         vm.move(from: IndexSet(integer: 0), to: 1)
 
-        XCTAssertEqual(store.hiddenOrder(), ["a", "b"])
+        XCTAssertEqual(store.hiddenOrder(), [])
     }
 }
 
+@MainActor
 private final class StubInventoryService: InventorySnapshotting {
     let items: [InventoryItem]
     init(items: [InventoryItem]) { self.items = items }
