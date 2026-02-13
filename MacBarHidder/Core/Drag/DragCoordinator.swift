@@ -34,12 +34,15 @@ final class DragCoordinator {
             return .itemNotMovable
         }
 
+        let wasHidden = ruleStore.isHidden(itemID)
+        ruleStore.setHidden(id: itemID, hidden: true)
+
         let moveResult = axClient.moveToHiddenBar(itemID: itemID)
         guard moveResult == .success else {
+            ruleStore.setHidden(id: itemID, hidden: wasHidden)
             return moveResult
         }
 
-        ruleStore.setHidden(id: itemID, hidden: true)
         return .success
     }
 
