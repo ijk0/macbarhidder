@@ -18,10 +18,11 @@ final class HiddenBarViewModelTests: XCTestCase {
 
     func test_hide_setsRuleAndMovesItemToHiddenList() {
         let store = TestRuleStore(hiddenIDs: [])
-        let inventory = MockInventoryService(items: [
-            .item("a", title: "A")
-        ])
-        let vm = HiddenBarViewModel(ruleStore: store, inventoryService: inventory)
+        let items: [InventoryItem] = [.item("a", title: "A")]
+        let axClient = MockDragAXClient(items: items, moveResult: .success)
+        let inventory = MockInventoryService(items: items)
+        let coordinator = DragCoordinator(axClient: axClient, ruleStore: store)
+        let vm = HiddenBarViewModel(ruleStore: store, inventoryService: inventory, dragCoordinator: coordinator)
         vm.refresh()
 
         vm.hide(itemID: "a")
@@ -33,10 +34,11 @@ final class HiddenBarViewModelTests: XCTestCase {
 
     func test_unhide_clearsRuleAndMovesItemToVisibleList() {
         let store = TestRuleStore(hiddenIDs: ["a"])
-        let inventory = MockInventoryService(items: [
-            .item("a", title: "A")
-        ])
-        let vm = HiddenBarViewModel(ruleStore: store, inventoryService: inventory)
+        let items: [InventoryItem] = [.item("a", title: "A")]
+        let axClient = MockDragAXClient(items: items, moveResult: .success)
+        let inventory = MockInventoryService(items: items)
+        let coordinator = DragCoordinator(axClient: axClient, ruleStore: store)
+        let vm = HiddenBarViewModel(ruleStore: store, inventoryService: inventory, dragCoordinator: coordinator)
         vm.refresh()
 
         vm.unhide(itemID: "a")
@@ -45,6 +47,35 @@ final class HiddenBarViewModelTests: XCTestCase {
         XCTAssertTrue(vm.hiddenItems.isEmpty)
         XCTAssertEqual(vm.visibleItems.map(\.id), ["a"])
     }
+
+    func test_hide_reportsError_whenDragFails() {
+        let store = TestRuleStore(hiddenIDs: [])
+        let items: [InventoryItem] = [.item("a", title: "A")]
+        let axClient = MockDragAXClient(items: items, moveResult: .failed("AX unavailable"))
+        let inventory = MockInventoryService(items: items)
+        let coordinator = DragCoordinator(axClient: axClient, ruleStore: store)
+        let vm = HiddenBarViewModel(ruleStore: store, inventoryService: inventory, dragCoordinator: coordinator)
+        vm.refresh()
+
+        vm.hide(itemID: "a")
+
+        XCTAssertEqual(vm.lastError, "AX unavailable")
+        XCTAssertFalse(store.isHidden("a"))
+    }
+}
+
+private final class MockDragAXClient: DragAXClient {
+    let items: [InventoryItem]
+    let moveResult: DragResult
+
+    init(items: [InventoryItem], moveResult: DragResult) {
+        self.items = items
+        self.moveResult = moveResult
+    }
+
+    func listItems() -> [InventoryItem] { items }
+    func moveToHiddenBar(itemID: String) -> DragResult { moveResult }
+    func moveToMainBar(itemID: String) -> DragResult { moveResult }
 }
 
 private final class MockInventoryService: InventorySnapshotting {

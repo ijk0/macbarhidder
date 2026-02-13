@@ -3,20 +3,46 @@ import XCTest
 
 final class HiddenBarOrderingTests: XCTestCase {
     func test_reorder_hiddenItems_updatesStoreOrder() {
-        let store = InMemoryRuleStore(hiddenOrder: ["a", "b", "c"])
-        let vm = HiddenBarViewModel(ruleStore: store)
+        let store = InMemoryRuleStore(
+            hidden: ["a", "b", "c"],
+            hiddenOrder: ["a", "b", "c"]
+        )
+        let inventory = StubInventoryService(items: [
+            InventoryItem(id: "a", title: "A", owningAppBundleID: nil, isMovable: true),
+            InventoryItem(id: "b", title: "B", owningAppBundleID: nil, isMovable: true),
+            InventoryItem(id: "c", title: "C", owningAppBundleID: nil, isMovable: true),
+        ])
+        let vm = HiddenBarViewModel(ruleStore: store, inventoryService: inventory)
+        vm.refresh()
 
         vm.move(from: IndexSet(integer: 2), to: 0)
 
         XCTAssertEqual(store.hiddenOrder(), ["c", "a", "b"])
     }
+
+    func test_move_doesNothing_whenHiddenListIsEmpty() {
+        let store = InMemoryRuleStore(hidden: [], hiddenOrder: ["a", "b"])
+        let vm = HiddenBarViewModel(ruleStore: store)
+        vm.refresh()
+
+        vm.move(from: IndexSet(integer: 0), to: 1)
+
+        XCTAssertEqual(store.hiddenOrder(), ["a", "b"])
+    }
+}
+
+private final class StubInventoryService: InventorySnapshotting {
+    let items: [InventoryItem]
+    init(items: [InventoryItem]) { self.items = items }
+    func snapshot(includeUnmovable: Bool) -> [InventoryItem] { items }
 }
 
 private final class InMemoryRuleStore: HiddenRuleStore {
-    private var hidden: Set<String> = []
+    private var hidden: Set<String>
     private var order: [String]
 
-    init(hiddenOrder: [String]) {
+    init(hidden: Set<String> = [], hiddenOrder: [String]) {
+        self.hidden = hidden
         self.order = hiddenOrder
     }
 

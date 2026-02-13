@@ -4,16 +4,21 @@ final class HiddenBarViewModel: ObservableObject {
     @Published private(set) var visibleItems: [InventoryItem] = []
     @Published private(set) var hiddenItems: [InventoryItem] = []
     @Published private(set) var lastRefreshSummary = "Not refreshed yet"
+    @Published private(set) var lastError: String?
 
+    private let dragCoordinator: DragCoordinator
     private let ruleStore: HiddenRuleStore
     private let inventoryService: InventorySnapshotting
 
     init(
         ruleStore: HiddenRuleStore,
-        inventoryService: InventorySnapshotting = EmptyInventoryService()
+        inventoryService: InventorySnapshotting = EmptyInventoryService(),
+        dragCoordinator: DragCoordinator? = nil
     ) {
         self.ruleStore = ruleStore
         self.inventoryService = inventoryService
+        self.dragCoordinator = dragCoordinator
+            ?? DragCoordinator(axClient: NoopDragAXClient(), ruleStore: ruleStore)
     }
 
     func refresh() {
@@ -42,25 +47,27 @@ final class HiddenBarViewModel: ObservableObject {
     }
 
     func hide(itemID: String) {
-        ruleStore.setHidden(id: itemID, hidden: true)
+        lastError = nil
+        let result = dragCoordinator.hide(itemID: itemID)
+        if case .failed(let msg) = result {
+            lastError = msg
+        }
         refresh()
     }
 
     func unhide(itemID: String) {
-        ruleStore.setHidden(id: itemID, hidden: false)
+        lastError = nil
+        let result = dragCoordinator.unhide(itemID: itemID)
+        if case .failed(let msg) = result {
+            lastError = msg
+        }
         refresh()
     }
 
     func move(from source: IndexSet, to destination: Int) {
-        if hiddenItems.isEmpty {
-            var orderedIDs = ruleStore.hiddenOrder()
-            orderedIDs.move(fromOffsets: source, toOffset: destination)
-            ruleStore.setOrder(orderedIDs)
-            return
-        }
-
+        guard !hiddenItems.isEmpty else { return }
         hiddenItems.move(fromOffsets: source, toOffset: destination)
-        ruleStore.setOrder(hiddenItems.map(\.id))
+        dragCoordinator.reorderHidden(ids: hiddenItems.map(\.id))
     }
 }
 
@@ -163,4 +170,10 @@ private struct EmptyInventoryService: InventorySnapshotting {
     func snapshot(includeUnmovable: Bool) -> [InventoryItem] {
         []
     }
+}
+
+private struct NoopDragAXClient: DragAXClient {
+    func listItems() -> [InventoryItem] { [] }
+    func moveToHiddenBar(itemID: String) -> DragResult { .failed("No AX client configured") }
+    func moveToMainBar(itemID: String) -> DragResult { .failed("No AX client configured") }
 }

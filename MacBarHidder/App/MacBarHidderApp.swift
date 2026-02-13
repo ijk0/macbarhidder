@@ -4,9 +4,8 @@ import SwiftUI
 
 @main
 struct MacBarHidderApp: App {
-    private let statusItemController = StatusItemController(inventory: NoopInventoryService())
     private let ruleStore = RuleStore(defaults: .standard)
-    private let inventoryService = MenuBarInventoryService(client: SystemAXMenuBarClient())
+    private let axClient = SystemAXMenuBarClient()
     @StateObject private var permissionController: AppPermissionStateController
 
     init() {
@@ -31,7 +30,8 @@ struct MacBarHidderApp: App {
                     HiddenBarView(
                         viewModel: HiddenBarViewModel(
                             ruleStore: ruleStore,
-                            inventoryService: inventoryService
+                            inventoryService: MenuBarInventoryService(client: axClient),
+                            dragCoordinator: DragCoordinator(axClient: axClient, ruleStore: ruleStore)
                         )
                     )
                 }
@@ -44,8 +44,4 @@ struct MacBarHidderApp: App {
             }
         }
     }
-}
-
-private struct NoopInventoryService: InventoryRefreshing {
-    func refresh() {}
 }

@@ -2,6 +2,7 @@ import Foundation
 
 final class RuleStore {
     let defaults: UserDefaults
+    private let lock = NSLock()
 
     private enum Keys {
         static let hiddenIDs = "RuleStore.hiddenIDs"
@@ -13,6 +14,8 @@ final class RuleStore {
     }
 
     func setHidden(id: String, hidden: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
         var ids = Set(defaults.stringArray(forKey: Keys.hiddenIDs) ?? [])
         if hidden {
             ids.insert(id)
@@ -23,15 +26,21 @@ final class RuleStore {
     }
 
     func isHidden(_ id: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
         let ids = Set(defaults.stringArray(forKey: Keys.hiddenIDs) ?? [])
         return ids.contains(id)
     }
 
     func setOrder(_ ids: [String]) {
+        lock.lock()
+        defer { lock.unlock() }
         defaults.set(ids, forKey: Keys.hiddenOrder)
     }
 
     func hiddenOrder() -> [String] {
-        defaults.stringArray(forKey: Keys.hiddenOrder) ?? []
+        lock.lock()
+        defer { lock.unlock() }
+        return defaults.stringArray(forKey: Keys.hiddenOrder) ?? []
     }
 }

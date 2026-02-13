@@ -1,6 +1,7 @@
 import ApplicationServices
 import AppKit
 
+@MainActor
 final class SystemAXMenuBarClient: AXMenuBarClient, DragAXClient {
     private let checkIsTrusted: () -> Bool
 
@@ -34,7 +35,8 @@ final class SystemAXMenuBarClient: AXMenuBarClient, DragAXClient {
             let identifier = copyString(from: item, attribute: kAXIdentifierAttribute as CFString)
                 ?? copyString(from: item, attribute: kAXHelpAttribute as CFString)
                 ?? title
-            let id = "\(identifier)-\(index)"
+            let pid = "\(systemUIServer.processIdentifier)"
+            let id = "\(identifier)-\(pid)"
 
             return InventoryItem(
                 id: id,
