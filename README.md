@@ -1,38 +1,51 @@
 # MacBarHidder
 
-MacBarHidder is a minimal macOS menu bar utility that hides selected status icons into a secondary bar and preserves hidden-bar order.
+A minimal macOS menu bar utility that hides status bar icons — no Accessibility permissions required.
 
-## Features (V1)
+## How It Works
 
-- Accessibility permission gate and onboarding screen.
-- Inventory service boundary for menu bar items.
-- Hide, unhide, and reorder workflows via `DragCoordinator`.
-- Status item refresh action wiring.
-- Hidden item and order persistence via `UserDefaults`.
+MacBarHidder places two items in your menu bar: a chevron (`<`/`>`) and a separator (`|`). Icons to the left of `|` are hidden by expanding the separator to push them off-screen.
 
-## Tooling
+**Setup:** Hold `⌘` and drag your menu bar icons to arrange them. Place icons you want hidden to the left of `|`.
 
-- Swift 6
-- SwiftUI + AppKit
-- XCTest
-- XcodeGen
-- `devenv` for local dev shell and tool provisioning
+## Features
 
-## Development Setup
+- **Left-click** the chevron to expand/collapse hidden icons
+- **Right-click** the chevron to open Settings
+- **Auto-collapse** after a configurable delay (default 3 seconds)
+- **Launch at login** via Settings
+- **No Dock icon** — runs as a menu bar utility
+- **No permissions needed** — works purely with NSStatusItem width
 
-1. Enter dev shell and generate project:
-   - `devenv shell -- xcodegen generate`
-2. Run tests:
-   - `xcodebuild -project MacBarHidder.xcodeproj -scheme MacBarHidder -destination 'platform=macOS' test`
+## Requirements
 
-## Manual Verification
+- macOS 13.0+
 
-Use the runbook in `docs/testing/manual-checklist.md`.
+## Development
 
-## Known Limitations
+Requires [devenv](https://devenv.sh) (Nix) and Xcode.
 
-- Accessibility automation reliability varies by macOS release and status item implementation.
-- Some menu bar icons are discoverable but not movable through AX APIs.
-- Main menu bar ordering is not managed in V1.
-- AX move operations currently use a minimal adapter; unsupported operations return failure and should not persist hidden-state corruption.
-- V1 does not guarantee support for every first-party and third-party status item.
+```bash
+# Generate Xcode project
+xcodegen generate
+
+# Build
+env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Xcode.app/Contents/Developer/usr/bin" \
+  DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+  xcodebuild -project MacBarHidder.xcodeproj -scheme MacBarHidder -configuration Debug -derivedDataPath .build build
+
+# Run tests
+env -i HOME="$HOME" PATH="/usr/bin:/bin:/usr/sbin:/sbin:/Applications/Xcode.app/Contents/Developer/usr/bin" \
+  DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+  xcodebuild -project MacBarHidder.xcodeproj -scheme MacBarHidderTests -configuration Debug -derivedDataPath .build test
+
+# Install and launch
+cp -R .build/Build/Products/Debug/MacBarHidder.app /Applications/
+open /Applications/MacBarHidder.app
+```
+
+The `env -i` wrapper is needed because devenv's Nix environment overrides toolchain paths.
+
+## License
+
+MIT
