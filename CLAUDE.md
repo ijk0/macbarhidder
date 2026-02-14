@@ -48,7 +48,7 @@ The `env -i` wrapper is required because devenv's Nix environment overrides tool
 
 ## Key Constraints
 
-- **Swift 6 strict concurrency:** All UI/state classes are `@MainActor`. Tests must also be `@MainActor`.
+- **Swift 6 strict concurrency:** All UI/state classes are `@MainActor`. Tests must also be `@MainActor`. **Do not remove `.receive(on: DispatchQueue.main)` from Combine pipelines or simplify `DispatchWorkItem` timer patterns** — these are required for runtime correctness even if they appear redundant at compile time.
 - **macOS 13.0+ deployment target** (project.yml says 13.0; user runs macOS 26)
 - **Notched MacBooks:** Status items can be hidden behind the notch when the menu bar is crowded. Users must Cmd+drag items to position them.
 - **LSUIElement:** Set in `project.yml` via `INFOPLIST_KEY_LSUIElement: YES`. The app has no Dock icon and no main menu.
