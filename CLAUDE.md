@@ -35,18 +35,21 @@ The `env -i` wrapper is required because devenv's Nix environment overrides tool
 **Core flow:**
 - `AppDelegate.applicationDidFinishLaunching` creates `SeparatorStatusItem`
 - `SeparatorStatusItem` owns two `NSStatusItem`s: a toggle chevron (`<`/`>`) and a separator (`|`)
-- Clicking the chevron calls `BarToggleController.toggle()` which flips `@Published isCollapsed`
+- Left-click chevron → `BarToggleController.toggle()` which flips `@Published isCollapsed`
+- Right-click chevron → opens Settings window (auto-collapse delay, launch at login, quit)
 - `SeparatorStatusItem` observes `isCollapsed` via Combine and sets separator width to 20px (expanded) or 10,000px (collapsed) to push icons off-screen
-- Auto-collapse fires after 3 seconds; also collapses on `applicationDidResignActive`
+- Auto-collapse fires after configurable delay (default 3s); also collapses on `applicationDidResignActive`
+
+**Settings:** `SettingsWindowController` hosts a SwiftUI `SettingsView` in an NSWindow. Configures auto-collapse delay (persisted in `RuleStore`), launch at login (via `SMAppService`), and quit.
 
 **No Accessibility permissions required.** The app hides icons purely by expanding a wide separator NSStatusItem (10,000px) that pushes icons to its left off-screen. Users Cmd+drag their own icons into position around the separator.
 
-**Persistence:** `RuleStore` wraps `UserDefaults` with `NSLock` for thread-safe hidden item set and ordering.
+**Persistence:** `RuleStore` wraps `UserDefaults` with `NSLock` for thread-safe hidden item set, ordering, and auto-collapse delay.
 
 ## Key Constraints
 
 - **Swift 6 strict concurrency:** All UI/state classes are `@MainActor`. Tests must also be `@MainActor`.
-- **macOS 13.0+ deployment target**
+- **macOS 13.0+ deployment target** (project.yml says 13.0; user runs macOS 26)
 - **Notched MacBooks:** Status items can be hidden behind the notch when the menu bar is crowded. Users must Cmd+drag items to position them.
 - **LSUIElement:** Set in `project.yml` via `INFOPLIST_KEY_LSUIElement: YES`. The app has no Dock icon and no main menu.
 
