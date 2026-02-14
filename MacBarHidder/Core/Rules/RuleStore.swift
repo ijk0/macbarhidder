@@ -7,6 +7,7 @@ final class RuleStore {
     private enum Keys {
         static let hiddenIDs = "RuleStore.hiddenIDs"
         static let hiddenOrder = "RuleStore.hiddenOrder"
+        static let autoCollapseDelay = "RuleStore.autoCollapseDelay"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -42,5 +43,19 @@ final class RuleStore {
         lock.lock()
         defer { lock.unlock() }
         return defaults.stringArray(forKey: Keys.hiddenOrder) ?? []
+    }
+
+    var autoCollapseDelay: TimeInterval {
+        get {
+            lock.lock()
+            defer { lock.unlock() }
+            let val = defaults.double(forKey: Keys.autoCollapseDelay)
+            return val == 0 ? 3.0 : val
+        }
+        set {
+            lock.lock()
+            defer { lock.unlock() }
+            defaults.set(newValue, forKey: Keys.autoCollapseDelay)
+        }
     }
 }

@@ -4,11 +4,23 @@ import Foundation
 final class BarToggleController: ObservableObject {
     @Published private(set) var isCollapsed = true
 
-    private let autoCollapseDelay: TimeInterval
+    private let ruleStore: RuleStore?
+    private let fixedDelay: TimeInterval?
     private var collapseTimer: DispatchWorkItem?
 
+    private var autoCollapseDelay: TimeInterval {
+        if let fixed = fixedDelay { return fixed }
+        return ruleStore?.autoCollapseDelay ?? 3.0
+    }
+
     init(autoCollapseDelay: TimeInterval = 3.0) {
-        self.autoCollapseDelay = autoCollapseDelay
+        self.fixedDelay = autoCollapseDelay
+        self.ruleStore = nil
+    }
+
+    init(ruleStore: RuleStore) {
+        self.ruleStore = ruleStore
+        self.fixedDelay = nil
     }
 
     func toggle() {

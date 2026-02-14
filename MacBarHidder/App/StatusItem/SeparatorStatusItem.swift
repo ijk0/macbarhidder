@@ -6,13 +6,17 @@ final class SeparatorStatusItem: NSObject {
     private let toggleItem: NSStatusItem
     private let separatorItem: NSStatusItem
     private let toggleController: BarToggleController
+    private let dropdownController: DropdownPanelController
+    private let settingsController: SettingsWindowController
     private var cancellable: AnyCancellable?
 
     private let expandedLength: CGFloat = 20
     private let collapsedLength: CGFloat = 10_000
 
-    init(toggleController: BarToggleController) {
+    init(toggleController: BarToggleController, ruleStore: RuleStore) {
         self.toggleController = toggleController
+        self.dropdownController = DropdownPanelController()
+        self.settingsController = SettingsWindowController(ruleStore: ruleStore)
         self.toggleItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.separatorItem = NSStatusBar.system.statusItem(withLength: 20)
         super.init()
@@ -20,7 +24,8 @@ final class SeparatorStatusItem: NSObject {
         if let button = toggleItem.button {
             button.title = "<"
             button.target = self
-            button.action = #selector(handleClick)
+            button.action = #selector(handleClick(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
         if let button = separatorItem.button {
@@ -28,7 +33,6 @@ final class SeparatorStatusItem: NSObject {
             button.appearsDisabled = true
         }
 
-        // Delay collapse so macOS has time to position both items
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
             self?.applyState()
             self?.startObserving()
@@ -50,7 +54,21 @@ final class SeparatorStatusItem: NSObject {
         separatorItem.length = collapsed ? collapsedLength : expandedLength
     }
 
-    @objc private func handleClick() {
-        toggleController.toggle()
+    @objc private func handleClick(_ sender: NSStatusBarButton) {
+        guard let event = NSApp.currentEvent else { return }
+
+        if event.type == .rightMouseUp {
+            settingsController.showSettings()
+        } else {
+            if toggleController.isCollapsed {
+                if let button = toggleItem.button, let screen = NSScreen.main {
+                    let buttonFrame = button.window?.frame ?? .zero
+                    dropdownController.show(below: buttonFrame, on: screen)
+                }
+            } else {
+                dropdownController.dismiss()
+                toggleController.collapse()
+            }
+        }
     }
 }
