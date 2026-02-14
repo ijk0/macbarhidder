@@ -25,9 +25,7 @@ struct SettingsView: View {
 
             HStack {
                 Text("Auto-collapse delay:")
-                Slider(value: $autoCollapseDelay, in: 1...10, step: 1) {
-                    Text("")
-                }
+                Slider(value: $autoCollapseDelay, in: 1...10, step: 1)
                 .frame(width: 150)
                 Text("\(Int(autoCollapseDelay))s")
                     .monospacedDigit()

@@ -40,7 +40,6 @@ final class SeparatorStatusItem: NSObject {
     private func startObserving() {
         cancellable = toggleController.$isCollapsed
             .dropFirst()
-            .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.applyState()
             }
