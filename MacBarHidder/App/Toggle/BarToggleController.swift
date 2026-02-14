@@ -9,7 +9,8 @@ final class BarToggleController: ObservableObject {
     private var collapseTimer: DispatchWorkItem?
 
     private var autoCollapseDelay: TimeInterval {
-        fixedDelay ?? ruleStore?.autoCollapseDelay ?? 3.0
+        if let fixed = fixedDelay { return fixed }
+        return ruleStore?.autoCollapseDelay ?? 3.0
     }
 
     init(autoCollapseDelay: TimeInterval = 3.0) {
@@ -23,7 +24,11 @@ final class BarToggleController: ObservableObject {
     }
 
     func toggle() {
-        isCollapsed ? expand() : collapse()
+        if isCollapsed {
+            expand()
+        } else {
+            collapse()
+        }
     }
 
     func collapse() {

@@ -3,7 +3,7 @@ import XCTest
 
 final class RuleStoreTests: XCTestCase {
     func test_roundTrip_hideUnhideAndOrder_persists() throws {
-        let store = RuleStore(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        let store = RuleStore(defaults: UserDefaults(suiteName: "RuleStoreTests")!)
         store.setHidden(id: "itemA", hidden: true)
         store.setOrder(["itemA", "itemB"])
 
