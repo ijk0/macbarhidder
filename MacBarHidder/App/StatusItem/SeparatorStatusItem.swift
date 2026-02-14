@@ -6,7 +6,6 @@ final class SeparatorStatusItem: NSObject {
     private let toggleItem: NSStatusItem
     private let separatorItem: NSStatusItem
     private let toggleController: BarToggleController
-    private let dropdownController: DropdownPanelController
     private let settingsController: SettingsWindowController
     private var cancellable: AnyCancellable?
 
@@ -15,7 +14,6 @@ final class SeparatorStatusItem: NSObject {
 
     init(toggleController: BarToggleController, ruleStore: RuleStore) {
         self.toggleController = toggleController
-        self.dropdownController = DropdownPanelController()
         self.settingsController = SettingsWindowController(ruleStore: ruleStore)
         self.toggleItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.separatorItem = NSStatusBar.system.statusItem(withLength: 20)
@@ -60,15 +58,7 @@ final class SeparatorStatusItem: NSObject {
         if event.type == .rightMouseUp {
             settingsController.showSettings()
         } else {
-            if toggleController.isCollapsed {
-                if let button = toggleItem.button, let screen = NSScreen.main {
-                    let buttonFrame = button.window?.frame ?? .zero
-                    dropdownController.show(below: buttonFrame, on: screen)
-                }
-            } else {
-                dropdownController.dismiss()
-                toggleController.collapse()
-            }
+            toggleController.toggle()
         }
     }
 }
